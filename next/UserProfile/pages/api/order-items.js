@@ -19,6 +19,16 @@ export default async function handler(req, res) {
       return res.status(response.status).json(data);
     }
 
+    if (req.method === 'PUT') {
+      const response = await fetch(`${BASE_URL}/order-items`, {
+        method: 'PUT',
+        body: JSON.stringify(req.body),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await response.json();
+      return res.status(response.status).json(data);
+    }
+
     if (req.method === 'DELETE') {
       const { itemId } = req.body;
       const response = await fetch(`${BASE_URL}/order-items/${itemId}`, {
@@ -28,7 +38,7 @@ export default async function handler(req, res) {
       return res.status(response.status).json(data);
     }
 
-    res.setHeader('Allow', ['GET', 'POST', 'DELETE']);
+    res.setHeader('Allow', ['GET', 'POST', 'PUT', 'DELETE']);
     res.status(405).end(`Method ${req.method} Not Allowed`);
   } catch (err) {
     console.error(err);

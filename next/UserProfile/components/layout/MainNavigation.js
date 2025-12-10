@@ -38,7 +38,7 @@ function MainNavigation() {
             <Link href='/new-user'>Add New User</Link>
           </li>
           <li>
-            <Link href="/admin">Admin</Link>
+            <Link href="/admin/catalog">Admin</Link>
           </li>
 
         </ul>

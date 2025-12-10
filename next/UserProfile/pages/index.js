@@ -1,63 +1,66 @@
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
+import Link from 'next/link';
 import GlobalContext from './store/globalContext';
-import MeetupList from '../components/meetups/MeetupList';
-
-function OrdersButton({ noOfOrders }) {
-  // purely presentational – uses props only
-  return <button>Orders: {noOfOrders}</button>;
-}
+import Layout from '../components/layout/Layout';
+import UserCard from '../components/ui/UserCard';
 
 function HomePage() {
   const globalCtx = useContext(GlobalContext);
-  const { users, dataLoaded, noOfOrders } = globalCtx.theGlobalObject;
-
-  const [timer1, setTimer1] = useState();
-
-  function incrementOrders() {
-    globalCtx.updateGlobals({ cmd: 'incrementOrders' });
-  }
-
-  function startTimer() {
-    if (!timer1) {
-      const id = setInterval(incrementOrders, 1000);
-      setTimer1(id);
-    }
-  }
-
-  function stopTimer() {
-    if (timer1) {
-      clearInterval(timer1);
-      setTimer1(undefined);
-    }
-  }
+  const { users, dataLoaded } = globalCtx.theGlobalObject;
 
   if (!dataLoaded) {
-    return <div>Loading data from database, please wait . . . </div>;
+    return (
+      <Layout>
+        <div className="loading">
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ 
+              width: '40px', 
+              height: '40px', 
+              border: '3px solid #e2e8f0', 
+              borderTop: '3px solid #3b82f6', 
+              borderRadius: '50%', 
+              animation: 'spin 1s linear infinite',
+              margin: '0 auto 1rem'
+            }}></div>
+            <p>Loading users...</p>
+          </div>
+        </div>
+      </Layout>
+    );
   }
 
   return (
-    <div>
-      <section>
-        <h1>User Profiles</h1>
-      </section>
-
-      <section style={{ marginBottom: '2rem' }}>
-        <h2>Orders Timer Demo</h2>
-        <p>
-          This button shows how props update when the parent&apos;s <code>state</code> changes.
-        </p>
-        <OrdersButton noOfOrders={noOfOrders} />
-        <div style={{ marginTop: '1rem' }}>
-          <button onClick={startTimer}>Start Orders Timer</button>{' '}
-          <button onClick={stopTimer}>Stop Orders Timer</button>
+    <Layout>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1>User Management</h1>
+          <p className="text-gray-500">Manage user profiles, orders, and accounts</p>
         </div>
-      </section>
+        <Link href="/new-user" className="btn btn-primary">
+          <span>
+            <span style={{ fontSize: '1.25rem', marginRight: '0.5rem' }}>+</span>
+            Add New User
+          </span>
+        </Link>
+      </div>
 
-      <section>
-        <h2>All Users</h2>
-        <MeetupList meetups={users} />
-      </section>
-    </div>
+      {users.length === 0 ? (
+        <div className="empty-state">
+          <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>👥</div>
+          <h3>No users yet</h3>
+          <p>Get started by adding your first user</p>
+          <Link href="/new-user" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+            <span>Add New User</span>
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-6">
+          {users.map((user) => (
+            <UserCard key={user.userId} user={user} />
+          ))}
+        </div>
+      )}
+    </Layout>
   );
 }
 
